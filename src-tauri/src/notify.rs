@@ -1,6 +1,8 @@
+#[cfg(target_os = "macos")]
 use std::sync::Once;
 use tauri::AppHandle;
 
+#[cfg(target_os = "macos")]
 static SET_APPLICATION: Once = Once::new();
 
 // tauri-plugin-notification's `show()` spawns a detached async task and
@@ -9,6 +11,11 @@ static SET_APPLICATION: Once = Once::new();
 // "hit or miss, no error, no pattern" symptom this is meant to fix. Calling
 // notify-rust directly instead gives us the real Result to log.
 pub fn notify(app: &AppHandle, body: impl Into<String>) {
+    // set_application is macOS-only in notify-rust; Windows falls back to
+    // its default app id.
+    #[cfg(not(target_os = "macos"))]
+    let _ = app;
+    #[cfg(target_os = "macos")]
     SET_APPLICATION.call_once(|| {
         let identifier = if tauri::is_dev() {
             "com.apple.Terminal".to_string()
