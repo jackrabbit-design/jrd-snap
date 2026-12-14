@@ -239,14 +239,17 @@ pub fn start_recording(
     #[cfg(not(target_os = "macos"))]
     let screen_device_index = "1".to_string();
 
+    // Windows dshow mic capture needs the machine's exact device name, and
+    // discovery isn't implemented yet — the "audio=Microphone" placeholder
+    // would make ffmpeg fail to open the input and lose the whole recording.
+    // Record video-only on Windows until device discovery exists.
     #[cfg(target_os = "windows")]
-    if mic_enabled {
-        eprintln!(
-            "warning: Windows dshow microphone device name is a hardcoded placeholder \
-             (\"audio=Microphone\"); real device discovery has not been implemented for \
-             Windows yet, so this recording's audio input is likely wrong on this machine"
-        );
-    }
+    let mic_enabled = {
+        if mic_enabled {
+            eprintln!("warning: microphone capture is not supported on Windows yet; recording without audio");
+        }
+        false
+    };
 
     let args = build_capture_args(
         region,
