@@ -46,7 +46,7 @@ jobs:
         run: |
           curl -fsSL -o ffmpeg.zip "https://github.com/GyanD/codexffmpeg/releases/download/${FFMPEG_VERSION}/ffmpeg-${FFMPEG_VERSION}-essentials_build.zip"
           echo "${FFMPEG_SHA256}  ffmpeg.zip" | sha256sum -c -
-          unzip -q ffmpeg.zip -d ffmpeg-dl
+          7z x -offmpeg-dl ffmpeg.zip > /dev/null
           cp ffmpeg-dl/*/bin/ffmpeg.exe src-tauri/binaries/ffmpeg-x86_64-pc-windows-msvc.exe
           src-tauri/binaries/ffmpeg-x86_64-pc-windows-msvc.exe -hide_banner -version
 
