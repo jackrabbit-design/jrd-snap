@@ -17,6 +17,9 @@ env:
   # Gyan.dev "essentials" build: static, includes libx264, gdigrab and dshow.
   # Pinned to the 7.1 line to match the macOS sidecar (build-ffmpeg.sh).
   FFMPEG_VERSION: "7.1.1"
+  # SHA-256 of the zip above, so a changed or tampered download fails the
+  # build instead of shipping inside the installer. Update with the version.
+  FFMPEG_SHA256: "04861d3339c5ebe38b56c19a15cf2c0cc97f5de4fa8910e4d47e5e6404e4a2d4"
 
 jobs:
   build:
@@ -42,6 +45,7 @@ jobs:
         shell: bash
         run: |
           curl -fsSL -o ffmpeg.zip "https://github.com/GyanD/codexffmpeg/releases/download/${FFMPEG_VERSION}/ffmpeg-${FFMPEG_VERSION}-essentials_build.zip"
+          echo "${FFMPEG_SHA256}  ffmpeg.zip" | sha256sum -c -
           unzip -q ffmpeg.zip -d ffmpeg-dl
           cp ffmpeg-dl/*/bin/ffmpeg.exe src-tauri/binaries/ffmpeg-x86_64-pc-windows-msvc.exe
           src-tauri/binaries/ffmpeg-x86_64-pc-windows-msvc.exe -hide_banner -version
